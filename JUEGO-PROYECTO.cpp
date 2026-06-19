@@ -19,33 +19,6 @@ using namespace std;
     int opcion;
     char map[filas][cols];
 
-     //enemigo 1 y 2
-    std::random_device rd4;
-    std::mt19937 gen4(rd4());
-    std::uniform_int_distribution<> distribfila4(1, 23);
-    std::uniform_int_distribution<> distribcols4(1, 13);
-
-    std::random_device rd5;
-    std::mt19937 gen5(rd5());
-    std::uniform_int_distribution<> distribfila5(8, 22);
-    std::uniform_int_distribution<> distribcols5(1, 13);
-    
-     //llave 'k'
-    std::random_device rd2;
-    std::mt19937 gen2(rd2());
-    std::uniform_int_distribution<> distribfilallave(14, 22);
-    std::uniform_int_distribution<> distribcolsllave(1, 13);
-
-     //salida 'H'
-    std::random_device rd3;
-    std::mt19937 gen3(rd3());
-    std::uniform_int_distribution<> distrib3(0, 4);
-    // paredes
-    std::random_device rd;
-    std::mt19937 gen(rd());        
-    std::uniform_int_distribution<> distrib(0, 6);
-
-
 void crearMapa(){
 	// inicializamos el mapa con puntos
         for (int i = 0; i < filas; i++){
@@ -60,8 +33,8 @@ void crearMapa(){
         {
             for (int j = 0; j < cols; j++)
             {
-                if (distrib(gen) == 0)
-                { // generar una pared con una probabilidad de 1/5
+                if (rand() % 7 == 0)
+                { // generar una pared con una probabilidad de 1/7
                     map[i][j] = '#';
                 }
             }
@@ -118,65 +91,63 @@ void imprimirMapa(){
 void generarElementos(){
     pX=5; pY=5;   
 
-    eX = distribfila4(gen4);        
-    eY = distribcols4(gen4);        
-    map[eX][eY] = 'E';        
-    e2X = distribfila5(gen5);
-    e2Y = distribcols5(gen5);
+    eX = 1 + rand() % 23;
+    eY = 1 + rand() % 13;
+    map[eX][eY] = 'E';
+
+    e2X = 8 + rand() % 15;
+    e2Y = 1 + rand() % 13;
     map[e2X][e2Y] = 'E';
         
     do{
-        kX = distribfilallave(gen2);            
-        kY = distribcolsllave(gen2);
+        kX = 14 + rand() % 9;
+        kY = 1 + rand() % 13;
     } while (map[kX][kY] == '#');
-        map[kX][kY] = 'K';
+    map[kX][kY] = 'K';
 
-        
-		int lado = distrib3(gen3);
-        bool salida=false;
-        
-        while(!salida){
-        
+    int lado = rand() % 5;
+    bool salida=false;
+    
+    while(!salida){
         if (lado == 0)
         {
             hX = 0;
-            hY = distrib3(gen3);
+            hY = rand() % 5;
             if(map[hX+1][hY]=='.'){
-            	map[hX][hY]='H';
-            	salida=true;
-			}
+                map[hX][hY]='H';
+                salida=true;
+            }
         }
         else if (lado == 1){
             hX = filas - 1;
-            hY = distrib3(gen3);
+            hY = rand() % 5;
             if(map[hX-1][hY]=='.'){
-            	map[hX][hY]='H';
-            	salida=true;
-			}
+                map[hX][hY]='H';
+                salida=true;
+            }
         }
         else if (lado == 2){
-            hX = distrib3(gen3);
+            hX = rand() % 5;
             hY = 0;
             if(map[hX][hY+1]=='.'){
-            	map[hX][hY]='H';
-            	salida=true;
+                map[hX][hY]='H';
+                salida=true;
             }
         }
         else
         {
-            hX = distrib3(gen3);
+            hX = rand() % 5;
             hY = cols - 1;
             if(map[hX][hY-1]=='.'){
-            	map[hX][hY]='H';
-            	salida=true;
-			}
+                map[hX][hY]='H';
+                salida=true;
+            }
         }
         if(!salida){
-        	lado=distrib3(gen3);
-		 }
+            lado = rand() % 5;
         }
-
     }
+}
 void reiniciarNivel(){
     system("pause");
 
@@ -198,13 +169,16 @@ void imprimirMenu(){
     cout << " Selecciona una opcion: ";
 }
 int main(){
+    srand(time(0));
+
     //****************
     // MENU
     //****************
+    while(opcion!=3){
     imprimirMenu();cin>>opcion;
-    std::cout << "";
+    cout << "";
     while (opcion != 1 && opcion != 2 && opcion != 3){
-        std::cout << "";
+        cout << "Opcion no valida, intente de nuevo: ";
         cin >> opcion;
     }
 
@@ -328,7 +302,9 @@ int main(){
                   }else{
                     system("cls");
                     juego_curso=false;
-                    std::cout<<"GAME OVER.";
+                    cout << "========================================\n";
+                    cout << "||        H A S - P E R D I D O        ||\n";
+                    cout << "========================================\n";
                   }
                 }
 
@@ -344,7 +320,9 @@ int main(){
                 //SI EL JUGADOR LLEGA SALIDA CON LLAVE
                 if (pX == hX && pY == hY && llave){
                     system("cls");
-                    std::cout << "Lograste pasar el juego." << endl;
+                    cout << "========================================\n";
+                    cout << "||        H A S - G A N A D O         ||\n";
+                    cout << "========================================\n";
                     ejecutando=false;
                 }
 
@@ -383,6 +361,8 @@ int main(){
         std::cout<<"evitando los enemigos"<<endl;
         std::cout<<endl;
         std::cout<<"presione una tecla para volver al menu"<<endl;
+        getch();
+        system("cls");
         break;
 
     case 3:
@@ -392,5 +372,8 @@ int main(){
         break;
     }
 
+    }
+    
     getch();
     return 0;
+  }
